@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bulk User Import</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    h1 { font-size: 1.5rem; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    label { display: block; margin-bottom: .5rem; }
+    input[type=number] { width: 6rem; }
+    button { padding: .4rem 1rem; cursor: pointer; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+    th, td { border: 1px solid #ddd; padding: .3rem .5rem; text-align: left; font-size: .9rem; }
+    .stats { display: flex; gap: 1rem; margin-top: .5rem; }
+    .stat { background: #f4f4f4; border-radius: 6px; padding: .5rem 1rem; }
+    .stat b { display: block; font-size: 1.3rem; }
+    .error { color: #b00020; }
+    .hint { color: #666; font-size: .85rem; }
+    .created { color: #1b7a1b; } .skipped { color: #a86b00; } .failed { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Bulk User Import</h1>
+
+  <section>
+    <label>Acting user ID
+      <input id="userId" data-testid="user-id" type="number" min="1" value="1">
+    </label>
+    <p class="hint">1 = Acme admin, 6 = Globex admin. Only admins can import.</p>
+  </section>
+
+  <section>
+    <form id="importForm" data-testid="import-form">
+      <label>CSV file (columns: email, first_name, last_name, role)
+        <input id="file" data-testid="file-input" type="file" name="file" accept=".csv,text/csv" required>
+      </label>
+      <button type="submit" data-testid="upload-button">Upload</button>
+    </form>
+    <p id="importError" class="error" data-testid="import-error"></p>
+
+    <div id="result" hidden data-testid="import-result">
+      <p>Job <span id="jobId" data-testid="job-id"></span>: <span id="jobStatus" data-testid="job-status"></span></p>
+      <div class="stats">
+        <div class="stat">Total<b id="total" data-testid="summary-total"></b></div>
+        <div class="stat">Created<b id="created" data-testid="summary-created"></b></div>
+        <div class="stat">Skipped<b id="skipped" data-testid="summary-skipped"></b></div>
+        <div class="stat">Failed<b id="failed" data-testid="summary-failed"></b></div>
+      </div>
+      <table data-testid="rows-table">
+        <thead><tr><th>Row</th><th>Email</th><th>Status</th><th>Error</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <input id="search" data-testid="user-search" type="search" placeholder="Search by email or name">
+    <button id="loadUsers" type="button" data-testid="load-users">Show users in my tenant</button>
+    <p id="usersError" class="error" data-testid="users-error"></p>
+    <table id="usersTable" hidden data-testid="users-table">
+      <thead><tr><th>ID</th><th>Email</th><th>Name</th><th>Role</th></tr></thead>
+      <tbody id="users"></tbody>
+    </table>
+  </section>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function headers() {
+      return { 'X-User-Id': $('userId').value };
+    }
+
+    function addRow(tbody, cells, cssClass) {
+      const tr = document.createElement('tr');
+      cells.forEach((value, i) => {
+        const td = document.createElement('td');
+        td.textContent = value ?? '';
+        if (i === 2 && cssClass) td.className = cssClass;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+
+    $('importForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      $('importError').textContent = '';
+      $('result').hidden = true;
+
+      const body = new FormData();
+      body.append('file', $('file').files[0]);
+
+      try {
+        const res = await fetch('/api/imports', { method: 'POST', headers: headers(), body });
+        const data = await res.json();
+        if (!res.ok) {
+          $('importError').textContent = data.error || `Upload failed (${res.status})`;
+          return;
+        }
+        $('jobId').textContent = data.jobId;
+        $('jobStatus').textContent = data.status;
+        for (const key of ['total', 'created', 'skipped', 'failed']) {
+          $(key).textContent = data.summary[key];
+        }
+        $('rows').replaceChildren();
+        data.rows.forEach((r) => addRow($('rows'), [r.rowNum, r.email, r.status, r.error], r.status));
+        $('result').hidden = false;
+      } catch (err) {
+        $('importError').textContent = `Upload failed: ${err.message}`;
+      }
+    });
+
+    $('loadUsers').addEventListener('click', async () => {
+      $('usersError').textContent = '';
+      $('usersTable').hidden = true;
+      try {
+        const search = $('search').value.trim();
+        const url = search ? `/api/users?search=${encodeURIComponent(search)}` : '/api/users';
+        const res = await fetch(url, { headers: headers() });
+        const data = await res.json();
+        if (!res.ok) {
+          $('usersError').textContent = data.error || `Request failed (${res.status})`;
+          return;
+        }
+        $('users').replaceChildren();
+        data.forEach((u) =>
+          addRow($('users'), [u.id, u.email, [u.first_name, u.last_name].filter(Boolean).join(' '), u.role])
+        );
+        $('usersTable').hidden = false;
+      } catch (err) {
+        $('usersError').textContent = `Request failed: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

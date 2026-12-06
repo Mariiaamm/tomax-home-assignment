@@ -1,0 +1,41 @@
+# Local databases for the QA assignment. Run from the repo root (the folder that contains db/):
+#   Start:            docker compose -f db/docker-compose.yml up -d
+#   Stop:             docker compose -f db/docker-compose.yml down
+#   Rebuild MySQL:    docker compose -f db/docker-compose.yml down -v   (then start again)
+#
+# sqlite-web  -> http://localhost:8085   (browses db/qa_import.db; create it with: py db/migrate.py)
+# mysql       -> localhost:3307, database qa_import, user qa / qa_local   (for MySQL Workbench)
+#                Schema + seed load from db/mysql-init on first start only.
+# Local-only credentials. Never reuse them anywhere else.
+services:
+  sqlite-web:
+    image: coleifer/sqlite-web:latest
+    container_name: qa-import-sqlite-web
+    ports:
+      - "8085:8080"
+    volumes:
+      - ./:/data
+    environment:
+      SQLITE_DATABASE: qa_import.db
+
+  mysql:
+    image: mysql:8.0.42
+    container_name: qa-import-mysql
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: qa_root_local
+      MYSQL_DATABASE: qa_import
+      MYSQL_USER: qa
+      MYSQL_PASSWORD: qa_local
+    volumes:
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+      - qa_import_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pqa_root_local"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  qa_import_mysql_data:

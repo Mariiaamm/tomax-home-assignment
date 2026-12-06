@@ -1,0 +1,13 @@
+email,first_name,last_name,role
+noam.bar@acme.test,Noam,Bar,user
+shira.klein@acme.test,Shira,Klein,admin
+eitan.weiss@acme.test,Eitan,Weiss,
+tamar.levy@acme.test,Tamar,,user
+yael.friedman@acme.test,Yael,"Friedman, Dr.",user
+dana.levi@acme.test,Dana,Levi,user
+ido.sasson@acme.test,Ido,Sasson,User
+roni.amar@acme,Roni,Amar,user
+,Gal,Peretz,user
+lea.mor@acme.test,Lea,Mor,manager
+noam.bar@acme.test,Noam,Bar,user
+ben.oz@acme.test,Ben,Oz,user

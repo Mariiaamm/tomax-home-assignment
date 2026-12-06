@@ -1,0 +1,19 @@
+{
+  "name": "bulk-user-import",
+  "version": "1.0.0",
+  "description": "Mini bulk user import service (CSV upload) with a small web UI",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "db:reset": "node scripts/reset-db.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "csv-parse": "^7.0.3",
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}
