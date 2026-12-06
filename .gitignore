@@ -1,2 +1,12 @@
 node_modules/
 *.db
+
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Pytest
+.pytest_cache/

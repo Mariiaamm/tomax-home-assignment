@@ -69,7 +69,7 @@
 - Processing continues after individual row failures.
 - Accurate created, skipped, and failed summary counts.
 - Correct import job status and row numbering.
-- Database consistency after unexpected failures and transaction rollback.
+- Database consistency after unexpected failures and transaction rollback (DB trigger is required).
 - Welcome email records are created only for successfully imported users.
 
 ### API and Database Behavior
