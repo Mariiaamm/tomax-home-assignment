@@ -19,13 +19,43 @@ The project includes:
 
 ## Running Tests
 
-Run the complete test suite from the project root:
+All tests must be executed from the project root using the project's virtual environment (`.venv`) and dependencies defined in `requirements.txt`.
+
+### 1. Create and activate the virtual environment
+
+```bash
+python -m venv .venv
+```
+
+**Windows (PowerShell):**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS:**
+```bash
+source .venv/bin/activate
+```
+
+### 2. Install dependencies
+
+With the virtual environment activated, install the required dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 3. Run the complete test suite
+
+From the project root, execute:
 
 ```bash
 python -m pytest
 ```
 
-Before adding or changing tests, inspect the existing test structure and follow its conventions.
+Use the project's `.venv` environment for all test execution. Do not install test dependencies globally or use a different environment.
+
+Before adding or modifying tests, inspect the existing test structure and follow its conventions, including test organization, logging, naming, and assertion style.
 
 ## QA Guidelines
 
