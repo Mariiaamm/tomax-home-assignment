@@ -21,8 +21,6 @@ I recognize that using Node.js for the test suite could provide consistency with
 
 The main trade-off is the introduction of a second programming language into the team's development workflow. This may require additional familiarity and maintenance if the test suite grows.
 
-For a larger, long-term testing framework maintained by the development team, I would consider aligning the automation stack with Node.js to improve consistency and reduce tooling fragmentation.
-
 ## AI-Assisted Development
 
 Several AI tools were used throughout the assignment as development and QA assistants:
@@ -70,4 +68,4 @@ The goal was to ensure that the final test suite reflects real API behavior and 
 
 ## AI Interaction Evidence
 
-Representative prompts and/or relevant AI session exports are provided as supplementary evidence of the AI-assisted development process.
+Representative prompts and/or relevant AI session exports are provided as supplementary evidence of the AI-assisted development process - in `chat.json` file
